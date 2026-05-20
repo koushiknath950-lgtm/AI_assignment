@@ -1,0 +1,47 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+**/secrets.json
+
+# .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+TestResults/
+*.ncrunch*
+_ReSharper*/
+*.DotSettings.user
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+*.tsbuildinfo
+.npm
+.pnpm-store/
+
+# IDE & OS
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs & caches
+*.log
+logs/
+.cache/
+
+# Coverage
+coverage/
+[Cc]overage[Rr]eports/
