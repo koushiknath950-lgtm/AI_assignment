@@ -1,0 +1,26 @@
+---
+description: TypeScript standards (shared types, strict mode, API contracts)
+globs: "**/*.ts"
+alwaysApply: false
+---
+
+# TypeScript
+
+- Enable **strict** mode; avoid `any` — use `unknown` + narrowing or explicit interfaces.
+- Prefer **`interface`** for object shapes; use **`type`** for unions, tuples, and mapped types.
+- Colocate API contract types with the feature (`*.model.ts`, `*.dto.ts`) or a shared `models/` folder under `src/Web`.
+- Mirror backend DTO names and property casing expected by the API (typically PascalCase in JSON if configured; follow existing `HttpClient` usage).
+- Use **`readonly`** for immutable view-model shapes; prefer discriminated unions over optional flag soup.
+- No business logic in type-only files — keep validation in services or shared validators.
+
+```typescript
+// ❌ BAD
+function load(id: any) { return this.http.get('/api/entries/' + id); }
+
+// ✅ GOOD
+load(id: string): Observable<EntryDto> {
+  return this.http.get<EntryDto>(`/api/entries/${id}`);
+}
+```
+
+- Export public types from feature `index.ts` barrels only when the feature already uses barrels — avoid deep import cycles.

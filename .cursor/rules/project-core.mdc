@@ -1,0 +1,36 @@
+---
+description: Core stack, layout, and cross-cutting conventions (.NET + Angular)
+alwaysApply: true
+---
+
+# Project core
+
+**Stack:** .NET 8 (ASP.NET Core) backend · Angular 17+ (TypeScript, strict) frontend.
+
+## Layout (when `src/` exists)
+
+- `src/Api` — HTTP surface (controllers, request/response DTOs, filters)
+- `src/Application` — use cases, interfaces, validators orchestration
+- `src/Domain` — entities, value objects, domain rules (no framework deps)
+- `src/Infrastructure` — EF Core, external HTTP, adapters
+- `src/Web` — Angular SPA (feature folders, standalone components)
+- `tests/Unit` · `tests/Integration` — mirror `src/` structure
+
+## Cross-cutting
+
+- **Naming:** PascalCase public API; `_camelCase` private fields (C#); camelCase locals; Angular selectors kebab-case.
+- **DI:** constructor injection only — no service locator or static service access.
+- **Secrets:** never commit keys, connection strings, or tokens — use user secrets / env / Key Vault patterns.
+- **Packages:** do not add NuGet or npm dependencies without team approval (open an issue first).
+- **API + UI together:** use Plan mode first; log tool/model choices in `docs/devlog/` per session.
+- **Scope:** smallest correct change; match existing patterns in the touched project before inventing new abstractions.
+
+## Commands (reference)
+
+```bash
+dotnet build
+dotnet test tests/Unit
+dotnet watch run --project src/Api
+pnpm --filter web dev
+pnpm --filter web test
+```

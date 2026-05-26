@@ -1,0 +1,30 @@
+---
+description: Angular HTML templates and accessibility
+globs: "src/Web/**/*.html"
+alwaysApply: false
+---
+
+# Angular templates
+
+- Use **built-in control flow**: `@if`, `@for`, `@switch` — not `*ngIf`/`*ngFor` in new code.
+- Track in `@for`: `@for (item of items(); track item.id)`.
+- Bind with `()` for signals: `{{ title() }}`, `[disabled]="isSaving()"`.
+- **Accessibility:** every input has `<label>` or `aria-label`; buttons have discernible text or `aria-label`.
+- **Images:** always `alt`; decorative images use `alt=""`.
+- No logic-heavy templates — move conditions to `computed()` in the component class.
+- Prefer `class` bindings over `ngClass` unless toggling many classes.
+
+```html
+<!-- ✅ GOOD -->
+@if (entries(); as list) {
+  <ul>
+    @for (e of list; track e.id) {
+      <li>{{ e.title }}</li>
+    }
+  </ul>
+} @else {
+  <p role="status">Loading…</p>
+}
+```
+
+- External links: `target="_blank"` with `rel="noopener noreferrer"`.

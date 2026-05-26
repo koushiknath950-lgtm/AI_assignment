@@ -1,0 +1,34 @@
+---
+description: Security, secrets, auth, and client IP hygiene
+alwaysApply: true
+---
+
+# Security
+
+## Secrets and data
+
+- Never commit `.env`, user secrets, API keys, tokens, or connection strings.
+- Never log PII, passwords, or full JWTs — log ids and correlation tokens only.
+- Use `IConfiguration` + Key Vault / user secrets locally; Angular reads runtime config from `assets/config.json` (gitignored in prod) or environment injection.
+
+## Client IP (course / engagement rules)
+
+- No customer data, credentials, or client source in **consumer** AI tools.
+- Use org-approved tools (Cursor Business, enterprise Copilot) for client work.
+- Redact before pasting logs or stack traces into prompts.
+
+## API
+
+- HTTPS only in non-local environments.
+- Validate all inputs server-side — never trust the Angular client alone.
+- Parameterized queries / EF Core only — no string-concatenated SQL.
+- CORS: explicit allowed origins — no `*` with credentials.
+
+## Angular
+
+- Store tokens in memory or httpOnly cookies — not `localStorage` for sensitive sessions unless required by existing auth.
+- Sanitize user HTML before `innerHTML`; prefer Angular bindings.
+
+## Dependencies
+
+- Run `dotnet list package --vulnerable` and `pnpm audit` before release PRs; document accepted risks.

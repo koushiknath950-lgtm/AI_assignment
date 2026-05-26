@@ -1,0 +1,31 @@
+---
+description: Errors, Result pattern, and user-facing failure handling
+globs: "src/**/*.{cs,ts}"
+alwaysApply: false
+---
+
+# Error handling
+
+## Backend
+
+- Application services return `Result<T>` or `OneOf` — not null for expected failures.
+- Map domain errors to HTTP in a single place (filter or extension on `Result`).
+- Catch only at boundaries; never empty `catch { }`.
+- Include `traceId` in `ProblemDetails.Extensions` for support correlation.
+
+```csharp
+public sealed record AppError(string Code, string Message);
+// Codes: VALIDATION, NOT_FOUND, CONFLICT, FORBIDDEN
+```
+
+## Angular
+
+- Central `ErrorInterceptor` maps `ProblemDetails` → toast or inline message.
+- Feature services expose `error` signal or return `Observable` that components handle once.
+- Show generic message for `500`; show field errors for `400` validation responses.
+- Retry idempotent GETs only — never auto-retry POST without idempotency keys.
+
+## UX
+
+- Loading and error states are required on every async screen — no silent failures.
+- Disable submit while `pending`; re-enable on error.

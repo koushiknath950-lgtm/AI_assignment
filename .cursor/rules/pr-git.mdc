@@ -1,0 +1,30 @@
+---
+description: Git branches, commits, and pull request conventions
+alwaysApply: true
+---
+
+# Git and PRs
+
+## Branches
+
+- `main` — stable; merge via PR only  
+- Feature: `feature/<short-description>` or assignment branch names per mentor (e.g. `assignment2`)  
+
+## Commits
+
+- Imperative mood: `Add entry API endpoint`, `Fix pagination off-by-one`
+- One logical change per commit when possible
+- Do not commit generated artifacts (`bin/`, `obj/`, `node_modules/`, `dist/`)
+- Never commit secrets or `appsettings.Development.json` with real credentials
+
+## Pull requests
+
+- **Title:** clear outcome (`feat: list entries with pagination`)
+- **Body:** Summary (2–3 bullets) · Test plan (checklist) · Spec/issue link if multi-file
+- API + UI PRs: screenshot or curl example for the happy path
+- Request review from mentor **Ananth** per team process
+
+## AI-assisted work
+
+- Note primary tool + model in PR or linked DevLog when non-trivial
+- Do not force-push `main`; rebase feature branches only when team agrees

@@ -1,0 +1,23 @@
+---
+description: Angular UI patterns (standalone components, signals, HttpClient)
+globs: "src/Web/**/*.{ts,html}"
+alwaysApply: false
+---
+
+# Angular
+
+- **Standalone components** only; organize by feature under `src/Web/src/app/features/<feature>/`.
+- **State:** `signal()` / `computed()` for component-local state; **RxJS** at HTTP boundaries via `HttpClient` and `toSignal()` where needed — avoid `BehaviorSubject` for simple UI state.
+- **Services:** thin `*ApiService` classes per resource; no direct `HttpClient` calls from components.
+- **Templates:** use `@if` / `@for` control flow; `async` pipe only when the stream is already Observable-based.
+- **Forms:** prefer reactive forms (`FormBuilder`) for non-trivial validation.
+- **Styling:** Tailwind utility classes in template; avoid per-component `.scss` unless layout cannot be expressed with utilities.
+- **Routing:** lazy-load feature routes; route guards for auth when introduced.
+
+```typescript
+// ✅ Component calls a feature service, not HttpClient directly
+readonly entries = toSignal(this.entryApi.list(), { initialValue: [] });
+```
+
+- Name files: `*.component.ts`, `*.service.ts`, `*.routes.ts`, `*.model.ts`.
+- Do not import from `src/Api` or backend projects — duplicate or share types via frontend models only.

@@ -1,0 +1,32 @@
+---
+description: DevLog entries, markdown docs, and session documentation
+globs: "docs/**/*,team/**/*,*.md"
+alwaysApply: false
+---
+
+# Documentation and DevLog
+
+## DevLog (`docs/devlog/YYYY-MM-DD-session-N-<topic>.md`)
+
+Each session file includes:
+
+- **Goal** — what we set out to do  
+- **Tools & models** — what we actually used (per `docs/tool-model-routing.md`)  
+- **Shipped** — files/PRs merged or ready  
+- **Learned / next** — one thing to repeat or change  
+
+## Style
+
+- Complete sentences; tables only when they add clarity (routing matrix, tool log).
+- Link paths relative to repo root: `[team/README.md](../team/README.md)`.
+- No secrets, client names, or internal URLs in committed docs unless mentor-approved.
+
+## When editing routing or team rules
+
+- Update `docs/tool-model-routing.md` changelog section with date and session reference.
+- Cross-link from the DevLog entry — do not duplicate the full matrix.
+
+## Pre-reads (`docs/pre-reads/`)
+
+- Course material — reference, do not rewrite unless fixing errors.
+- New project docs go in `docs/` root or feature folders, not inside `pre-reads/`.

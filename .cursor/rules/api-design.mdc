@@ -1,0 +1,30 @@
+---
+description: REST API design, DTOs, validation, and HTTP responses
+globs: "src/Api/**/*.cs"
+alwaysApply: false
+---
+
+# API design
+
+- **REST** resources are plural nouns: `/api/entries`, `/api/entries/{id}`.
+- **Verbs:** GET (read), POST (create), PUT/PATCH (update), DELETE (remove) — no RPC-style `/api/createEntry` unless legacy exists.
+- **DTOs:** separate request/response types in `src/Api` or shared contracts; never expose EF entities from controllers.
+- **Validation:** FluentValidation in Application or Api filters; return `400` with `ProblemDetails` (RFC 7807).
+- **Errors:** `404` missing resource · `409` conflict · `422` business rule failure · `500` only for unexpected exceptions (logged).
+- **Pagination:** `?page=` and `?pageSize=` with capped `pageSize` (max 100); response includes `totalCount` when listing.
+- **Versioning:** prefix with `/api/v1/` when breaking changes are anticipated.
+- **Auth:** `[Authorize]` on controllers by default; `[AllowAnonymous]` only for health/login.
+
+```csharp
+// ✅ GOOD — thin controller
+[HttpPost]
+public async Task<ActionResult<EntryResponse>> Create(
+    [FromBody] CreateEntryRequest request,
+    CancellationToken ct)
+{
+    var result = await _entries.CreateAsync(request, ct);
+    return result.IsSuccess
+        ? CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value)
+        : BadRequest(result.Error);
+}
+```

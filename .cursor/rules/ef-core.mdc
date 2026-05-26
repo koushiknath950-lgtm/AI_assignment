@@ -1,0 +1,23 @@
+---
+description: EF Core, entities, migrations, and data access
+globs: "src/Infrastructure/**/*.cs,src/Domain/**/*.cs"
+alwaysApply: false
+---
+
+# EF Core and data
+
+- **Entities** live in `Domain`; **configurations** and `DbContext` in `Infrastructure`.
+- Use `IEntityTypeConfiguration<T>` — avoid giant `OnModelCreating` blocks.
+- **Migrations:** only from `Infrastructure`; name descriptively: `AddEntryTagsTable`.
+- **Queries:** project to DTOs in Application/Infrastructure — no `Include` chains in controllers.
+- **Tracking:** `AsNoTracking()` for read-only queries; explicit `Update` for writes.
+- **Concurrency:** `rowversion` / xmin token on contested aggregates.
+- **Soft delete:** global query filter only if the domain standardizes it — document in the entity.
+
+```bash
+dotnet ef migrations add <Name> --project src/Infrastructure --startup-project src/Api
+dotnet ef database update --project src/Infrastructure --startup-project src/Api
+```
+
+- Seed data in `Infrastructure` seeders or migration `Up()` — not in controllers.
+- No raw SQL unless reviewed — prefer LINQ; if SQL required, use parameters.

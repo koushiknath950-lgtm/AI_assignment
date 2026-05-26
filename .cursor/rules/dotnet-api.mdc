@@ -1,0 +1,26 @@
+---
+description: .NET / ASP.NET Core API and application layer conventions
+globs: "src/**/*.{cs,csproj}"
+alwaysApply: false
+---
+
+# .NET backend
+
+- **Thin controllers:** validate input, call Application service, map to DTO — no business rules in controllers.
+- **Layers:** Domain has no EF/ASP.NET references; Application depends on Domain abstractions; Infrastructure implements persistence and HTTP clients.
+- **Async:** `async`/`await` end-to-end; `ConfigureAwait(false)` in library code only (not required in ASP.NET request pipeline).
+- **Nulls:** prefer explicit handling or `Result<T>` in Application layer over returning null for expected failures.
+- **Logging:** `ILogger<T>` with structured templates — never string-interpolate into log messages.
+
+```csharp
+// ❌ BAD
+_logger.LogInformation($"Created entry {entry.Id}");
+
+// ✅ GOOD
+_logger.LogInformation("Created entry {EntryId}", entry.Id);
+```
+
+- **Time:** inject `TimeProvider` or project `IClock` — do not use `DateTime.Now` in domain or application code.
+- **HTTP:** use typed `HttpClient` wrappers in Infrastructure — do not call `HttpClient` ad hoc from controllers or services.
+- **EF Core:** configurations in Infrastructure; migrations via `src/Infrastructure`; no lazy-loading surprises in hot paths.
+- **Tests:** xUnit + FluentAssertions; unit-test Application with fakes; integration tests use Testcontainers when touching Postgres.
