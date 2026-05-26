@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Ready Workforce — Pre-Reads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+:root {
+  --bg:           #FAF9F6;
+  --bg-card:      #FFFFFF;
+  --bg-code:      #F0EBE3;
+  --text:         #1C1917;
+  --text-muted:   #6B6560;
+  --accent:       #D97757;
+  --accent-light: #F5E6DE;
+  --accent-dark:  #B85C3A;
+  --border:       #E5DDD5;
+  --heading-font: Georgia, 'Times New Roman', serif;
+  --body-font:    'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono-font:    'JetBrains Mono', 'Fira Code', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); font-family: var(--body-font); color: var(--text); }
+
+/* ─── Layout ─────────────────────────────────── */
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ─── Sidebar ────────────────────────────────── */
+#sidebar {
+  width: 290px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-right: 1.5px solid var(--border);
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 18px 16px 14px;
+  border-bottom: 1.5px solid var(--border);
+  flex-shrink: 0;
+}
+.sidebar-title {
+  font-family: var(--heading-font);
+  font-size: 1em;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.sidebar-sub {
+  font-family: var(--mono-font);
+  font-size: 0.63em;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 3px;
+}
+
+.sidebar-actions {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1.5px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 8px;
+  font-family: var(--body-font);
+  font-size: 0.75em;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+  user-select: none;
+}
+.sidebar-btn:hover {
+  color: var(--accent-dark);
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+
+#tree {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0 20px;
+}
+#tree::-webkit-scrollbar { width: 4px; }
+#tree::-webkit-scrollbar-track { background: transparent; }
+#tree::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.tree-section { padding: 10px 0 4px; }
+
+.tree-section-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 3px;
+  font-family: var(--mono-font);
+  font-size: 0.63em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.tree-children { list-style: none; }
+.tree-children.collapsed { display: none; }
+
+.tree-folder-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 5px 14px 4px;
+  user-select: none;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.12s, background 0.12s;
+}
+.tree-folder-row:hover { color: var(--accent-dark); background: var(--accent-light); }
+.tree-folder-row.open { color: var(--text); }
+
+.chevron {
+  display: inline-block;
+  font-size: 0.7em;
+  transition: transform 0.18s ease;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.chevron.open { transform: rotate(90deg); }
+
+.session-badge {
+  flex-shrink: 0;
+  font-family: var(--mono-font);
+  font-size: 0.72em;
+  font-weight: 600;
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.tree-file-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 14px 4px 30px;
+  font-size: 0.81em;
+  color: var(--text);
+  line-height: 1.4;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.tree-file-row:hover { background: var(--accent-light); color: var(--accent-dark); }
+.tree-file-row.active {
+  background: var(--accent-light);
+  border-left-color: var(--accent);
+  color: var(--accent-dark);
+  font-weight: 500;
+}
+.tree-file-row.index-file {
+  font-weight: 600;
+  padding-left: 30px;
+}
+
+.row-icon { flex-shrink: 0; font-size: 0.9em; opacity: 0.75; }
+.row-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ─── Content pane ───────────────────────────── */
+#content {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+#content::-webkit-scrollbar { width: 6px; }
+#content::-webkit-scrollbar-track { background: transparent; }
+#content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ─── Landing ────────────────────────────────── */
+#landing {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 2rem;
+  min-height: 100%;
+}
+
+.landing-title {
+  font-family: var(--heading-font);
+  font-size: 2em;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 0.35rem;
+  animation: fadeInUp 700ms ease-out 150ms both;
+}
+.landing-subtitle {
+  font-family: var(--mono-font);
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 1.4rem;
+  animation: fadeInUp 700ms ease-out 150ms both;
+}
+.landing-divider {
+  width: 56px;
+  height: 4px;
+  background: var(--accent);
+  border-radius: 2px;
+  margin: 0 auto 1.6rem;
+  animation: fadeInUp 700ms ease-out 300ms both;
+}
+.landing-chips {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.stat-chip {
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  border: 1.5px solid #F3CABC;
+  border-radius: 6px;
+  font-family: var(--mono-font);
+  font-size: 0.78em;
+  font-weight: 600;
+  padding: 7px 16px;
+  animation: fadeInUp 600ms ease-out 450ms both;
+}
+.stat-chip:nth-child(2) { animation-delay: 550ms; }
+.stat-chip:nth-child(3) { animation-delay: 650ms; }
+
+.landing-tagline {
+  font-size: 0.9em;
+  color: var(--text-muted);
+  max-width: 520px;
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+  animation: fadeIn 600ms ease-out 750ms both;
+}
+
+.sessions-grid {
+  width: 100%;
+  max-width: 700px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6rem;
+  animation: fadeIn 500ms ease-out 900ms both;
+}
+
+.session-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  transition: background 0.12s, border-color 0.12s, transform 0.12s;
+  user-select: none;
+}
+.session-card:hover {
+  background: var(--accent-light);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.session-card-num {
+  font-family: var(--mono-font);
+  font-size: 0.72em;
+  font-weight: 600;
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  border-radius: 5px;
+  padding: 2px 7px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.session-card-body {}
+.session-card-title {
+  font-weight: 600;
+  font-size: 0.82em;
+  color: var(--text);
+  line-height: 1.4;
+  margin-bottom: 3px;
+}
+.session-card:hover .session-card-title { color: var(--accent-dark); }
+.session-card-meta {
+  font-size: 0.72em;
+  color: var(--text-muted);
+  font-family: var(--mono-font);
+}
+
+/* ─── Article / Markdown ─────────────────────── */
+#article {
+  display: none;
+  max-width: 820px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2.5rem 2.5rem 4rem;
+}
+
+.article-breadcrumb {
+  font-family: var(--mono-font);
+  font-size: 0.7em;
+  color: var(--text-muted);
+  margin-bottom: 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.breadcrumb-link {
+  cursor: pointer;
+  color: var(--accent);
+  transition: color 0.12s;
+}
+.breadcrumb-link:hover { color: var(--accent-dark); }
+.breadcrumb-sep { opacity: 0.5; }
+
+.article-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.6rem;
+  gap: 1rem;
+}
+.article-nav {
+  display: flex;
+  gap: 6px;
+}
+.article-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  font-size: 0.75em;
+  font-family: var(--body-font);
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+  user-select: none;
+}
+.article-nav-btn:hover {
+  color: var(--accent-dark);
+  border-color: var(--accent);
+  background: var(--accent-light);
+}
+.article-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+  pointer-events: none;
+}
+
+.markdown-body {
+  font-size: 0.95em;
+  line-height: 1.8;
+  color: var(--text);
+}
+.markdown-body h1 {
+  font-family: var(--heading-font);
+  font-size: 1.9em;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+  line-height: 1.2;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.6rem;
+}
+.markdown-body h2 {
+  font-family: var(--heading-font);
+  font-size: 1.3em;
+  color: var(--text);
+  margin-top: 2rem;
+  margin-bottom: 0.6rem;
+  letter-spacing: -0.01em;
+}
+.markdown-body h3 {
+  font-size: 1em;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 1.4rem;
+  margin-bottom: 0.4rem;
+}
+.markdown-body h4 {
+  font-size: 0.9em;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-top: 1.2rem;
+  margin-bottom: 0.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.markdown-body p { margin-bottom: 0.85rem; }
+.markdown-body ul, .markdown-body ol {
+  padding-left: 1.5rem;
+  margin-bottom: 0.85rem;
+}
+.markdown-body li { margin-bottom: 0.3rem; }
+.markdown-body strong { font-weight: 700; color: var(--text); }
+.markdown-body em { font-style: italic; }
+.markdown-body a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.12s;
+}
+.markdown-body a:hover {
+  color: var(--accent-dark);
+  border-bottom-color: var(--accent);
+}
+.markdown-body code {
+  font-family: var(--mono-font);
+  font-size: 0.85em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--accent-dark);
+}
+.markdown-body pre {
+  background: var(--bg-code);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+  color: var(--text);
+  font-size: 0.88em;
+  border-radius: 0;
+}
+.markdown-body blockquote {
+  border-left: 3px solid var(--accent);
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+  background: var(--accent-light);
+  border-radius: 0 6px 6px 0;
+  color: var(--text-muted);
+}
+.markdown-body hr {
+  border: none;
+  border-top: 1.5px solid var(--border);
+  margin: 1.6rem 0;
+}
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+  font-size: 0.88em;
+}
+.markdown-body th {
+  background: var(--bg-code);
+  font-weight: 700;
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 2px solid var(--border);
+}
+.markdown-body td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.markdown-body tr:last-child td { border-bottom: none; }
+.markdown-body tr:nth-child(even) { background: #FAFAF8; }
+
+/* ─── Loading ────────────────────────────────── */
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 3rem;
+  color: var(--text-muted);
+  font-size: 0.85em;
+}
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ─── Animations ─────────────────────────────── */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ─── Sidebar ─── -->
+  <nav id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">AI Ready Workforce</div>
+      <div class="sidebar-sub">Pre-Reads · App Dev Engineers</div>
+    </div>
+    <div class="sidebar-actions">
+      <button class="sidebar-btn" onclick="expandAll()">▾ Expand All</button>
+      <button class="sidebar-btn" onclick="collapseAll()">▸ Collapse All</button>
+    </div>
+    <div id="tree"></div>
+  </nav>
+
+  <!-- ─── Main content ─── -->
+  <main id="content">
+    <div id="landing">
+      <div class="landing-title">Pre-Read Library</div>
+      <div class="landing-subtitle">App Dev Engineers · 8 Sessions</div>
+      <div class="landing-divider"></div>
+      <div class="landing-chips">
+        <span class="stat-chip">8 Sessions</span>
+        <span class="stat-chip" id="chip-reads">Loading…</span>
+        <span class="stat-chip">Send 48h before</span>
+      </div>
+      <p class="landing-tagline">
+        Foundational reading sent to learners 48 hours before each live session.<br>
+        Select a session from the sidebar or a card below.
+      </p>
+      <div class="sessions-grid" id="sessions-grid"></div>
+    </div>
+
+    <div id="article">
+      <div class="article-breadcrumb" id="breadcrumb"></div>
+      <div class="article-toolbar">
+        <div></div>
+        <div class="article-nav">
+          <button class="article-nav-btn" id="btn-prev" onclick="navigateFile(-1)">← Prev</button>
+          <button class="article-nav-btn" id="btn-next" onclick="navigateFile(1)">Next →</button>
+        </div>
+      </div>
+      <div class="markdown-body" id="markdown-body"></div>
+    </div>
+  </main>
+
+</div>
+
+<script>
+// ─── Data ────────────────────────────────────────────────────────────────────
+const SESSIONS = [
+  {
+    id: '01',
+    slug: '01-foundations-responsibility',
+    title: 'AI Engineering Foundations, Tool Landscape & Developer Responsibility',
+    shortTitle: 'Foundations & Responsibility',
+    readTime: '~45 min',
+    files: [
+      { name: 'index.md',                             label: 'Session Overview',                    icon: '📋' },
+      { name: '01-llm-tokenization-and-context.md',   label: 'LLM Tokenization & Context',          icon: '📄' },
+      { name: '02-cursor-indexing-and-model-picker.md',label: 'Cursor Indexing & Model Picker',     icon: '📄' },
+      { name: '03-claude-plan-mode-and-model-comparison.md', label: 'Claude Plan Mode & Models',   icon: '📄' },
+      { name: '04-copilot-model-selection.md',        label: 'Copilot Model Selection',             icon: '📄' },
+      { name: '05-hallucination-taxonomy.md',         label: 'Hallucination Taxonomy',              icon: '📄' },
+      { name: '06-client-ip-hygiene.md',              label: 'Client IP Hygiene',                   icon: '📄' },
+    ]
+  },
+  {
+    id: '02',
+    slug: '02-prompt-engineering',
+    title: 'Prompt Engineering as a Discipline',
+    shortTitle: 'Prompt Engineering',
+    readTime: '~30 min',
+    files: [
+      { name: 'index.md',                              label: 'Session Overview',                   icon: '📋' },
+      { name: '01-anthropic-prompt-engineering-overview.md', label: 'Anthropic Prompt Eng. Overview', icon: '📄' },
+      { name: '02-role-task-constraints-expected-output.md',  label: 'Role · Task · Constraints · Output', icon: '📄' },
+      { name: '03-sample-prompt-library.md',           label: 'Sample Prompt Library',              icon: '📄' },
+      { name: '04-vague-prompt-anti-patterns.md',      label: 'Vague Prompt Anti-Patterns',         icon: '📄' },
+    ]
+  },
+  {
+    id: '03',
+    slug: '03-context-and-memory',
+    title: 'Context, Memory & Efficient Context Management',
+    shortTitle: 'Context & Memory',
+    readTime: '~35 min',
+    files: [
+      { name: 'index.md',                    label: 'Session Overview',        icon: '📋' },
+      { name: '01-agent-md-format-primer.md', label: 'AGENT.md Format Primer', icon: '📄' },
+      { name: '02-memory-vs-context.md',      label: 'Memory vs Context',       icon: '📄' },
+      { name: '03-compaction-mechanics.md',   label: 'Compaction Mechanics',    icon: '📄' },
+      { name: '04-example-agent-md.md',       label: 'Example AGENT.md',        icon: '📄' },
+    ]
+  },
+  {
+    id: '04',
+    slug: '04-harness-part-1-skills-commands-hooks',
+    title: 'The AI Harness — Skills, Commands & Hooks',
+    shortTitle: 'Harness Part 1',
+    readTime: '~35 min',
+    files: [
+      { name: 'index.md',                      label: 'Session Overview',         icon: '📋' },
+      { name: '01-skills-overview.md',           label: 'Skills Overview',          icon: '📄' },
+      { name: '02-commands-overview.md',         label: 'Commands Overview',        icon: '📄' },
+      { name: '03-hooks-lifecycle.md',           label: 'Hooks Lifecycle',          icon: '📄' },
+      { name: '04-personal-vs-project-scope.md', label: 'Personal vs Project Scope',icon: '📄' },
+      { name: '05-sample-claude-folder.md',      label: 'Sample .claude/ Folder',   icon: '📄' },
+    ]
+  },
+  {
+    id: '05',
+    slug: '05-harness-part-2-tools-agents-plugins-permissions',
+    title: 'The AI Harness — Tools, Agents, Plugins & Permissions',
+    shortTitle: 'Harness Part 2',
+    readTime: '~40 min',
+    files: [
+      { name: 'index.md',                       label: 'Session Overview',           icon: '📋' },
+      { name: '01-custom-agents-authoring.md',   label: 'Custom Agents Authoring',   icon: '📄' },
+      { name: '02-plugins-overview.md',          label: 'Plugins Overview',           icon: '📄' },
+      { name: '03-permissions-and-allowlists.md',label: 'Permissions & Allowlists',   icon: '📄' },
+      { name: '04-tool-schema-basics.md',        label: 'Tool Schema Basics',         icon: '📄' },
+      { name: '05-sample-plugin.md',             label: 'Sample Plugin',              icon: '📄' },
+    ]
+  },
+  {
+    id: '06',
+    slug: '06-spec-driven-development',
+    title: 'Spec-Driven Development',
+    shortTitle: 'Spec-Driven Dev',
+    readTime: '~30 min',
+    files: [
+      { name: 'index.md',                       label: 'Session Overview',          icon: '📋' },
+      { name: '01-spec-kit-quickstart.md',       label: 'Spec-Kit Quickstart',       icon: '📄' },
+      { name: '02-openspec-and-bmad-overview.md',label: 'OpenSpec & BMAD Overview',  icon: '📄' },
+      { name: '03-example-spec-walkthrough.md',  label: 'Example Spec Walkthrough',  icon: '📄' },
+      { name: '04-spec-ready-checklist.md',      label: 'Spec-Ready Checklist',      icon: '📄' },
+    ]
+  },
+  {
+    id: '07',
+    slug: '07-mcp-acp-tool-calling',
+    title: 'MCP, ACP & Tool Calling',
+    shortTitle: 'MCP & Tool Calling',
+    readTime: '~40 min',
+    files: [
+      { name: 'index.md',                       label: 'Session Overview',          icon: '📋' },
+      { name: '01-mcp-101-primer.md',            label: 'MCP 101 Primer',            icon: '📄' },
+      { name: '02-github-mcp-server-setup.md',   label: 'GitHub MCP Server Setup',   icon: '📄' },
+      { name: '03-tool-calling-lifecycle.md',    label: 'Tool Calling Lifecycle',     icon: '📄' },
+      { name: '04-acp-overview.md',              label: 'ACP Overview',               icon: '📄' },
+      { name: '05-github-token-scoping.md',      label: 'GitHub Token Scoping',       icon: '📄' },
+    ]
+  },
+  {
+    id: '08',
+    slug: '08-orchestration-cost-advanced',
+    title: 'Agent Orchestration, Cost, Governance & Advanced Workflows',
+    shortTitle: 'Orchestration & Cost',
+    readTime: '~45 min',
+    files: [
+      { name: 'index.md',                          label: 'Session Overview',             icon: '📋' },
+      { name: '01-orchestration-patterns.md',       label: 'Orchestration Patterns',       icon: '📄' },
+      { name: '02-prompt-caching-mechanics.md',     label: 'Prompt Caching Mechanics',     icon: '📄' },
+      { name: '03-model-comparison-and-routing.md', label: 'Model Comparison & Routing',   icon: '📄' },
+      { name: '04-worktree-isolated-execution.md',  label: 'Worktree Isolated Execution',  icon: '📄' },
+      { name: '05-background-and-scheduled-execution.md', label: 'Background & Scheduled Execution', icon: '📄' },
+      { name: '06-ai-governance-practitioner.md',   label: 'AI Governance Practitioner',   icon: '📄' },
+    ]
+  },
+];
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let activeSessionIdx = null;
+let activeFileIdx = null;
+let openSessions = new Set();
+
+// ─── Flat file list for prev/next navigation ──────────────────────────────────
+function buildFlatList() {
+  const list = [];
+  SESSIONS.forEach((s, si) => {
+    s.files.forEach((f, fi) => list.push({ si, fi }));
+  });
+  return list;
+}
+
+// ─── Build sidebar tree ───────────────────────────────────────────────────────
+function buildTree() {
+  const tree = document.getElementById('tree');
+  tree.innerHTML = '';
+  SESSIONS.forEach((session, si) => {
+    const section = document.createElement('div');
+    section.className = 'tree-section';
+
+    // Folder row
+    const folderRow = document.createElement('div');
+    folderRow.className = 'tree-folder-row' + (openSessions.has(si) ? ' open' : '');
+    folderRow.id = `folder-${si}`;
+    folderRow.innerHTML = `
+      <span class="chevron${openSessions.has(si) ? ' open' : ''}">▶</span>
+      <span class="session-badge">${session.id}</span>
+      <span class="row-name">${session.shortTitle}</span>
+    `;
+    folderRow.addEventListener('click', () => toggleSession(si));
+
+    // File list
+    const fileList = document.createElement('ul');
+    fileList.className = 'tree-children' + (openSessions.has(si) ? '' : ' collapsed');
+    fileList.id = `files-${si}`;
+
+    session.files.forEach((file, fi) => {
+      const li = document.createElement('li');
+      const row = document.createElement('div');
+      row.className = 'tree-file-row' + (file.name === 'index.md' ? ' index-file' : '') +
+                      (activeSessionIdx === si && activeFileIdx === fi ? ' active' : '');
+      row.id = `file-${si}-${fi}`;
+      row.innerHTML = `<span class="row-icon">${file.icon}</span><span class="row-name">${file.label}</span>`;
+      row.addEventListener('click', () => openFile(si, fi));
+      li.appendChild(row);
+      fileList.appendChild(li);
+    });
+
+    section.appendChild(folderRow);
+    section.appendChild(fileList);
+    tree.appendChild(section);
+  });
+}
+
+function toggleSession(si) {
+  if (openSessions.has(si)) {
+    openSessions.delete(si);
+  } else {
+    openSessions.add(si);
+  }
+  buildTree();
+}
+
+function expandAll() {
+  SESSIONS.forEach((_, si) => openSessions.add(si));
+  buildTree();
+}
+
+function collapseAll() {
+  openSessions.clear();
+  buildTree();
+}
+
+// ─── Build landing cards ───────────────────────────────────────────────────────
+function buildLanding() {
+  const grid = document.getElementById('sessions-grid');
+  let totalReads = 0;
+  SESSIONS.forEach(s => { totalReads += s.files.filter(f => f.name !== 'index.md').length; });
+  document.getElementById('chip-reads').textContent = `${totalReads} Articles`;
+
+  grid.innerHTML = '';
+  SESSIONS.forEach((session, si) => {
+    const card = document.createElement('div');
+    card.className = 'session-card';
+    card.innerHTML = `
+      <div class="session-card-num">${session.id}</div>
+      <div class="session-card-body">
+        <div class="session-card-title">${session.shortTitle}</div>
+        <div class="session-card-meta">${session.files.filter(f=>f.name!=='index.md').length} articles · ${session.readTime}</div>
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      openSessions.add(si);
+      buildTree();
+      openFile(si, 0);
+    });
+    grid.appendChild(card);
+  });
+}
+
+// ─── Open & render a file ─────────────────────────────────────────────────────
+async function openFile(si, fi) {
+  const session = SESSIONS[si];
+  const file = session.files[fi];
+
+  // Update active state
+  if (activeSessionIdx !== null && activeFileIdx !== null) {
+    const prev = document.getElementById(`file-${activeSessionIdx}-${activeFileIdx}`);
+    if (prev) prev.classList.remove('active');
+  }
+  activeSessionIdx = si;
+  activeFileIdx = fi;
+
+  // Open folder in sidebar
+  openSessions.add(si);
+  buildTree();
+
+  const activeRow = document.getElementById(`file-${si}-${fi}`);
+  if (activeRow) {
+    activeRow.classList.add('active');
+    activeRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // Switch view
+  document.getElementById('landing').style.display = 'none';
+  const article = document.getElementById('article');
+  article.style.display = 'block';
+
+  // Breadcrumb
+  const breadcrumb = document.getElementById('breadcrumb');
+  breadcrumb.innerHTML = `
+    <span class="breadcrumb-link" onclick="showLanding()">Pre-Reads</span>
+    <span class="breadcrumb-sep">›</span>
+    <span class="breadcrumb-link" onclick="openFile(${si}, 0)">${session.id} · ${session.shortTitle}</span>
+    <span class="breadcrumb-sep">›</span>
+    <span>${file.label}</span>
+  `;
+
+  // Prev / Next navigation
+  const flat = buildFlatList();
+  const flatIdx = flat.findIndex(e => e.si === si && e.fi === fi);
+  document.getElementById('btn-prev').disabled = flatIdx <= 0;
+  document.getElementById('btn-next').disabled = flatIdx >= flat.length - 1;
+
+  // Load markdown
+  const body = document.getElementById('markdown-body');
+  body.innerHTML = `<div class="loading-state"><div class="spinner"></div> Loading…</div>`;
+
+  const path = `./${session.slug}/${file.name}`;
+  try {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const md = await res.text();
+    body.innerHTML = marked.parse(md);
+
+    // Open external links in new tab
+    body.querySelectorAll('a[href^="http"]').forEach(a => {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+    });
+  } catch (err) {
+    body.innerHTML = `<div class="loading-state" style="color:var(--accent-dark)">
+      Could not load <code>${path}</code><br><small>${err.message}</small>
+    </div>`;
+  }
+
+  document.getElementById('content').scrollTop = 0;
+}
+
+function navigateFile(dir) {
+  const flat = buildFlatList();
+  const flatIdx = flat.findIndex(e => e.si === activeSessionIdx && e.fi === activeFileIdx);
+  const next = flat[flatIdx + dir];
+  if (next) openFile(next.si, next.fi);
+}
+
+function showLanding() {
+  // Deactivate sidebar selection
+  if (activeSessionIdx !== null && activeFileIdx !== null) {
+    const prev = document.getElementById(`file-${activeSessionIdx}-${activeFileIdx}`);
+    if (prev) prev.classList.remove('active');
+  }
+  activeSessionIdx = null;
+  activeFileIdx = null;
+
+  document.getElementById('landing').style.display = '';
+  document.getElementById('article').style.display = 'none';
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+buildLanding();
+buildTree();
+</script>
+</body>
+</html>
