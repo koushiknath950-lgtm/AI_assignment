@@ -23,12 +23,28 @@ The mental model: Spec-kit is a structured conversation with the agent that leav
 Spec-kit installs into your tool of choice (Claude Code, Cursor, or similar) as a set of slash commands and Skills. The canonical install path:
 
 ```
-# Typical install — verify exact command against the repo README
-npx @github/spec-kit init
+# One-time usage (no persistent install)
+# Requires uv: https://docs.astral.sh/uv/
+uvx --from git+https://github.com/github/spec-kit.git specify init .
 
-# Or, for global install:
-pipx install specify-cli
-specify init
+# Or, persistent install (recommended)
+uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
+specify init .
+```
+
+Windows PowerShell users can force script type when initializing:
+
+```
+uvx --from git+https://github.com/github/spec-kit.git specify init . --script ps
+```
+
+If you hit a Windows encoding crash (`UnicodeEncodeError` with `cp1252`), set UTF-8 env vars first:
+
+```powershell
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8"
+$env:NO_COLOR = "1"
+uvx --from git+https://github.com/github/spec-kit.git specify init . --script ps
 ```
 
 After install, the commands appear as `/specify`, `/plan`, `/tasks`, `/implement` in your tool's slash menu, and a `specs/` folder is created in the repo. Commit it.
