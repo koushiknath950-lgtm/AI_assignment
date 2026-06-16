@@ -1,0 +1,73 @@
+<div class="shell">
+
+  <!-- Header -->
+  <header>
+    <h1>🗄 Database Assistant</h1>
+    <div class="header-actions">
+      <button class="btn-secondary" (click)="newConversation()" [disabled]="messages.length === 0">New conversation</button>
+      <button class="btn-ghost" (click)="fetchDevToken()" *ngIf="!devToken">Get dev token</button>
+      <span class="token-badge" *ngIf="devToken">🔑 Token active</span>
+    </div>
+  </header>
+
+  <!-- Chat area -->
+  <main class="chat" [class.empty]="messages.length === 0">
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="messages.length === 0 && !loading">
+      <p class="hint">Ask anything about your enterprise data in plain English.</p>
+      <div class="examples">
+        <button class="chip" (click)="query = $any($event.target).textContent; send()">Show customers from India</button>
+        <button class="chip" (click)="query = $any($event.target).textContent; send()">Count active customers</button>
+        <button class="chip" (click)="query = $any($event.target).textContent; send()">Show premium customers</button>
+        <button class="chip" (click)="query = $any($event.target).textContent; send()">List shipped orders</button>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="message" *ngFor="let m of messages" [class.user]="m.role === 'user'" [class.assistant]="m.role === 'assistant'">
+      <span class="avatar">{{ m.role === 'user' ? '👤' : '🤖' }}</span>
+      <div class="bubble">
+        <p class="text">{{ m.text }}</p>
+        <!-- Tool calls accordion -->
+        <details class="tool-calls" *ngIf="m.toolCalls && m.toolCalls.length">
+          <summary>🔧 {{ m.toolCalls.length }} tool{{ m.toolCalls.length > 1 ? 's' : '' }} used</summary>
+          <div class="tool-row" *ngFor="let t of m.toolCalls">
+            <code class="tool-name">{{ t.toolName }}</code>
+            <span class="tool-input">{{ t.inputSummary }}</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Loading indicator -->
+    <div class="message assistant" *ngIf="loading">
+      <span class="avatar">🤖</span>
+      <div class="bubble typing">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Error banner -->
+  <div class="error-bar" *ngIf="error">⚠️ {{ error }}</div>
+
+  <!-- Input bar -->
+  <footer>
+    <div class="input-row">
+      <textarea
+        [(ngModel)]="query"
+        (keydown)="onKey($event)"
+        placeholder="Ask a question… (Enter to send, Shift+Enter for new line)"
+        rows="1"
+        [disabled]="loading"
+      ></textarea>
+      <button class="btn-send" (click)="send()" [disabled]="!query.trim() || loading">
+        {{ loading ? '…' : '↑' }}
+      </button>
+    </div>
+    <p class="footer-note" *ngIf="conversationId">Conversation: {{ conversationId }}</p>
+  </footer>
+
+</div>

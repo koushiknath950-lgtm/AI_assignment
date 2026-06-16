@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(dotnet --version)",
+      "PowerShell(node --version)",
+      "PowerShell(npm --version 2>&1)",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\koushiknath.bingi\\\\AI_assigmnet\\\\AI_assignment\\\\backend\\\\src\\\\DatabaseAssistant.Application\\\\Models\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\koushiknath.bingi\\\\AI_assigmnet\\\\AI_assignment\\\\backend\\\\src\\\\DatabaseAssistant.Application\\\\Tools\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\koushiknath.bingi\\\\AI_assigmnet\\\\AI_assignment\\\\backend\\\\src\\\\DatabaseAssistant.Application\\\\Services\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\koushiknath.bingi\\\\AI_assigmnet\\\\AI_assignment\\\\backend\\\\src\\\\DatabaseAssistant.Application\\\\Agents\")",
+      "Bash(Remove-Item -Force \"c:\\\\Users\\\\koushiknath.bingi\\\\AI_assigmnet\\\\AI_assignment\\\\backend\\\\src\\\\DatabaseAssistant.Api\\\\WeatherForecast.cs\" -ErrorAction SilentlyContinue)",
+      "Bash(Remove-Item -Force \"c:\\\\Users\\\\koushiknath.bingi\\\\AI_assigmnet\\\\AI_assignment\\\\backend\\\\src\\\\DatabaseAssistant.Api\\\\Controllers\\\\WeatherForecastController.cs\" -ErrorAction SilentlyContinue)",
+      "Bash(Write-Host \"Deleted scaffold files\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"c:\\\\Users\\\\koushiknath.bingi\\\\AI_assigmnet\\\\AI_assignment\\\\backend\\\\src\\\\DatabaseAssistant.Api\\\\Controllers\")",
+      "PowerShell(New-Item -ItemType Directory -Force \"c:\\\\Users\\\\koushiknath.bingi\\\\AI_assigmnet\\\\AI_assignment\\\\backend\\\\src\\\\DatabaseAssistant.Api\\\\Middleware\")",
+      "PowerShell(Get-ChildItem -Recurse \"c:\\\\Users\\\\koushiknath.bingi\\\\AI_assigmnet\\\\AI_assignment\\\\backend\\\\src\\\\DatabaseAssistant.Api\" | Where-Object { -not $_.PSIsContainer } | Select-Object FullName)",
+      "PowerShell(Add-Type -Path \"$env:USERPROFILE\\\\.nuget\\\\packages\\\\anthropic.sdk\\\\5.10.0\\\\lib\\\\netstandard2.0\\\\Anthropic.SDK.dll\"; [System.AppDomain]::CurrentDomain.GetAssemblies\\(\\) | Where-Object { $_.GetName\\(\\).Name -eq \"Anthropic.SDK\" } | ForEach-Object { $_.GetTypes\\(\\) | Where-Object { $_.IsPublic -and -not $_.IsNested } | Select-Object -ExpandProperty FullName } | Sort-Object | Select-Object -First 60)",
+      "PowerShell(cd 'c:\\\\Users\\\\koushiknath.bingi\\\\AI_assigmnet\\\\AI_assignment\\\\backend\\\\src'; dotnet build 2>&1 | Select-String -Pattern \"\\(error CS|warning CS|Build succeeded|FAILED\\)\" | Where-Object { $_ -match \"error\" -or $_ -match \"succeeded\" } | Select-Object -First 10)",
+      "PowerShell(cd 'c:\\\\Users\\\\koushiknath.bingi\\\\AI_assigmnet\\\\AI_assignment\\\\backend\\\\src'; dotnet build 2>&1 | Select-String -Pattern \"\\(error CS|Build succeeded|FAILED\\)\" | Where-Object { $_ -match \"error|succeeded\" } | Select-Object -First 5)"
+    ]
+  }
+}
